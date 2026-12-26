@@ -8,7 +8,7 @@ The secondary lookup supplies the jurisdiction table, including OR, UR, TG, CT a
 
 MCA Form 3 guidance uses AAA-1111 as its example LLPIN. The domestic pattern supported here is three ASCII letters, one ASCII hyphen and four digits. FLLPIN and foreign registration numbers are outside scope. The application does not infer a state, industry, date or ownership class from an LLPIN. [MCA Form 3 guidance, Table 19(a)](https://www.mca.gov.in/content/dam/mca/pdf/Revised-Filing-Steps-and-FAQs-of-Form-3-LLP-20230607.pdf#page=4)
 
-A calendar-year plausibility check rejects leading-zero and future years using the device's current year. This is an application rule. No universal earliest incorporation date or allocation check is asserted. The MCA offers a separate registry lookup. [MCA Find CIN](https://www.mca.gov.in/content/mca/global/en/mca/fo-llp-services/findCinFinalSingleCom.html)
+The checker accepts incorporation years from 1850 through the device's current year, inclusive. The 1850 cutoff is an application rule for this assignment. Issuance can be checked through the MCA registry. [MCA Find CIN](https://www.mca.gov.in/content/mca/global/en/mca/fo-llp-services/findCinFinalSingleCom.html)
 
 ## Visual research
 

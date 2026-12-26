@@ -49,12 +49,21 @@ it.each([
   expect(check(s).status).toBe("Invalid");
   expect(check(s).findings[0].start).toBe(pos);
 });
-it.each(["0000", "0920", "2027"])("year %s", (y) =>
-  expect(check(cin.replace("2023", y)).findings[0]).toMatchObject({
+it.each(["0000", "0920", "1023", "1849", "2027"])("rejects year %s", (y) => {
+  const row = check(cin.replace("2023", y));
+  expect(row.status).toBe("Invalid");
+  expect(row.findings).toHaveLength(1);
+  expect(row.findings[0]).toMatchObject({
     start: 9,
     end: 12,
-  }),
-);
+    message: "Incorporation year must be between 1850 and 2026.",
+  });
+});
+it.each(["1850", "2026"])("accepts boundary year %s", (y) => {
+  const row = check(cin.replace("2023", y));
+  expect(row.status).toBe("Valid");
+  expect(row.fields["Incorporation year"]).toBe(y);
+});
 it.each([
   ["MH", "ZZ", 7],
   ["PTC", "XYZ", 13],

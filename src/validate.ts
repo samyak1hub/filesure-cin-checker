@@ -1,6 +1,8 @@
 import { classes, states } from "./reference";
 import type { Row, Finding } from "./types";
 
+const earliestIncorporationYear = 1850;
+
 export function validate(original: string, line: number, year: number): Row {
   const trimmed = original.trim();
   const id = trimmed.replace(/[a-z]/g, (c) => c.toUpperCase());
@@ -96,11 +98,11 @@ export function validate(original: string, line: number, year: number): Row {
     if (industry) fields["Industry code"] = industry;
     mapped(segment(7, 8, /[A-Z]/, "State", "a letter"), states, 7, "State");
     const y = segment(9, 12, /[0-9]/, "Year", "a digit");
-    if (y && (+y < 1000 || +y > year))
+    if (y && (+y < earliestIncorporationYear || +y > year))
       issue(
         9,
         12,
-        `Expected a four-digit calendar year through ${year} with no leading zero.`,
+        `Incorporation year must be between ${earliestIncorporationYear} and ${year}.`,
       );
     else if (y) fields["Incorporation year"] = y;
     mapped(
