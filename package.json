@@ -1,0 +1,36 @@
+{
+  "name": "filesure-cin-checker",
+  "version": "1.0.0",
+  "description": "Bulk structural validation for Indian company and LLP identifiers",
+  "scripts": {
+    "test": "vitest run tests/unit.test.ts",
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "e2e": "playwright test",
+    "bench": "tsx scripts/bench.ts",
+    "preview": "vite preview",
+    "deploy": "npm run build && gh-pages -d dist"
+  },
+  "type": "module",
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "gh-pages": "^6.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "private": "true"
+}

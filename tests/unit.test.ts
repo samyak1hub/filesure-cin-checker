@@ -1,0 +1,81 @@
+import { describe, it, expect } from "vitest";
+import { batch, validate } from "../src/validate";
+import { classes, states } from "../src/reference";
+const cin = "U62013MH2023PTC411571";
+const check = (s: string) => validate(s, 1, 2026);
+describe("reference codes", () => {
+  it.each(Object.entries(classes))("%s classification", (k, label) =>
+    expect(check(cin.replace("PTC", k)).fields.Classification).toBe(
+      label + " (" + k + ")",
+    ),
+  );
+  it.each(Object.entries(states))("%s jurisdiction", (k, label) =>
+    expect(check(cin.replace("MH", k)).fields.State).toBe(
+      label + " (" + k + ")",
+    ),
+  );
+});
+it("decodes fields including leading zeros", () =>
+  expect(check("L00123DD1999PLC000001").fields).toEqual({
+    Listing: "Listed",
+    State: "Daman and Diu (DD)",
+    Classification: "Public limited company (PLC)",
+    "Industry code": "00123",
+    "Registration number": "000001",
+    "Incorporation year": "1999",
+  }));
+it.each([
+  [1, "X"],
+  [3, "A"],
+  [8, "2"],
+  [12, "O"],
+  [14, "1"],
+  [19, " "],
+] as const)("identifies position %i", (pos, c) =>
+  expect(
+    check(cin.slice(0, pos - 1) + c + cin.slice(pos)).findings[0].start,
+  ).toBe(pos),
+);
+it.each([
+  ["AA1-1234", 3],
+  ["AAA_1234", 4],
+  ["AAA-１２３４", 5],
+  ["AAA-123", 8],
+  ["AAA-12345", 9],
+  ["AßA-1234", 2],
+  [cin.slice(0, -1), 21],
+  [cin + "1", 22],
+] as const)("locates malformed %s", (s, pos) => {
+  expect(check(s).status).toBe("Invalid");
+  expect(check(s).findings[0].start).toBe(pos);
+});
+it.each(["0000", "0920", "2027"])("year %s", (y) =>
+  expect(check(cin.replace("2023", y)).findings[0]).toMatchObject({
+    start: 9,
+    end: 12,
+  }),
+);
+it.each([
+  ["MH", "ZZ", 7],
+  ["PTC", "XYZ", 13],
+] as const)("reports unsupported code %s", (from, to, pos) => {
+  const r = check(cin.replace(from, to));
+  expect(r.status).toBe("Review");
+  expect(r.findings[0].start).toBe(pos);
+});
+it("normalizes only ASCII case and outer space, preserving order and original lines", () => {
+  const rows = batch("  aaa-0001  \r\n\n" + cin + "\rAAA-0001");
+  expect(rows.map((r) => [r.line, r.kind, r.status, r.duplicate])).toEqual([
+    [1, "LLPIN", "Valid", undefined],
+    [3, "CIN", "Valid", undefined],
+    [4, "LLPIN", "Valid", 1],
+  ]);
+  expect(rows[0].original).toBe("  aaa-0001  ");
+  expect(rows[0].fields).toEqual({});
+});
+it("ignores whitespace-only input", () => expect(batch("\t\n  ")).toEqual([]));
+it("handles 10,000 lines", () => {
+  const rows = batch(Array(10000).fill(cin).join("\n"));
+  expect(rows).toHaveLength(10000);
+  expect(rows[9999].duplicate).toBe(1);
+});
