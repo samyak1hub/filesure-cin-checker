@@ -15,7 +15,7 @@ Paste one identifier per line or choose **Load sample**. Select **Check identifi
 
 ## Implementation
 
-React, strict TypeScript, Vite, Tailwind CSS and Lucide React. The validator in `src/validate.ts` operates on strings and accepts an injectable year. `src/reference.ts` holds the supported code tables. `src/types.ts` defines results. App handles input, and Results handles filtering, pagination and CSV. Forty results render at a time. Input stays in memory and clears on reload.
+React, strict TypeScript, Vite, Tailwind CSS and Lucide React. The validator in `src/validate.ts` operates on strings and accepts an injectable year. `src/reference.ts` holds the supported code tables. `src/types.ts` defines results. App handles input, and Results handles filtering, pagination, result summaries, per-row copy and CSV. Forty results render at a time. Input stays in memory and clears on reload. See `DESIGN.md` for the FileSure visual research and implementation decisions.
 
 Blank lines are skipped. Only surrounding whitespace and ASCII letter case are normalized. Positions are one-based Unicode character positions within the normalized identifier. Source line numbers include blank lines. Duplicate tags point to the first matching normalized line. Malformed inputs receive diagnostics for the closest attempted format using length and prefix heuristics.
 
