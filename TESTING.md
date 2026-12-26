@@ -27,3 +27,7 @@ Run `npm run bench` to repeat. Device, process load and runtime affect the measu
 ## Public release
 
 A fresh anonymous Chromium session received HTTP 200 at https://filesure-cin-checker-eight.vercel.app/. Loading the sample and running the checker produced five rows and a valid count of four.
+
+## Follow-up check
+
+After the short-CIN classification fix, 72 Vitest tests and 4 Playwright desktop/mobile tests passed. The strict TypeScript/Vite build passed.

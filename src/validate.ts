@@ -4,7 +4,7 @@ import type { Row, Finding } from "./types";
 export function validate(original: string, line: number, year: number): Row {
   const id = original.trim().replace(/[a-z]/g, (c) => c.toUpperCase());
   const chars = Array.from(id);
-  const cin = chars.length >= 16 || /^[A-Z][0-9]{2}/.test(id);
+  const cin = chars.length >= 16 || /^[LU][0-9]/.test(id);
   const length = cin ? 21 : 8;
   const findings: Finding[] = [];
   const fields: Record<string, string> = {};

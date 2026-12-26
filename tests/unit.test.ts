@@ -79,3 +79,6 @@ it("handles 10,000 lines", () => {
   expect(rows).toHaveLength(10000);
   expect(rows[9999].duplicate).toBe(1);
 });
+it("classifies a short malformed CIN as a company attempt", () => {
+  expect(check("U62013MH").kind).toBe("CIN");
+});
