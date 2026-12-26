@@ -98,6 +98,14 @@ export function App() {
         : "Enter at least one identifier.",
     );
     if (!next.length) area.current?.focus();
+    if (next.length) {
+      requestAnimationFrame(() =>
+        document.getElementById("results")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        }),
+      );
+    }
   }
   return (
     <>
@@ -192,19 +200,19 @@ export function App() {
                 <RotateCcw size={14} />
                 Clear
               </button>
+              {!count && notice && <span className="empty-notice">{notice}</span>}
             </div>
             <div className="privacy">
               <LockKeyhole size={14} />
               Your identifiers stay in this browser.
             </div>
           </section>
-          <Reference />
         </div>
         <div className="sr-only" role="status">
           {notice}
         </div>
-        {!count && notice && <p>{notice}</p>}
         <Results key={version} rows={rows} />
+        <Reference />
         <div className="scope">
           <ShieldCheck size={21} />
           <p>

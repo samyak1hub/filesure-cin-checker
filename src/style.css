@@ -135,9 +135,7 @@ h1 span {
   color: #585661;
 }
 .workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
-  gap: 20px;
+  display: block;
 }
 .editor,
 aside,
@@ -233,6 +231,7 @@ textarea::placeholder {
   margin: 16px 0;
   gap: 18px;
 }
+.empty-notice{display:inline-flex;align-items:center;margin:0;color:#a33035;font-size:13px;font-weight:550}
 .primary {
   background: #80478d;
   color: white;
@@ -506,9 +505,6 @@ footer .wrap {
 @media (max-width: 760px) {
   .wrap {
     padding: 0 18px;
-  }
-  .workspace {
-    grid-template-columns: 1fr;
   }
   .intro {
     padding: 32px 0 22px;
