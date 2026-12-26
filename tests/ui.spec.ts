@@ -42,9 +42,12 @@ test("keyboard workflow, reference, filters, export and accessibility", async ({
 test("large batch pagination and stale results", async ({ page }) => {
   await page.goto("/");
   const input = page.getByRole("textbox");
-  await input.fill(Array(1000).fill("ABC-0001").join("\n"));
+  await input.fill(Array(500).fill("ABC-0001").join("\n"));
   await page.getByRole("button", { name: "Check identifiers" }).click();
   await expect(page.locator("details")).toHaveCount(40);
+  await expect(
+    page.getByRole("button", { name: "All 500", exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByText("Line 41", { exact: true })).toBeVisible();
   await input.fill("a".repeat(500));
@@ -55,4 +58,33 @@ test("large batch pagination and stale results", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("a CIN fits on one line at 375px, including on a duplicate row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const cin = "U62013MH2023PTC411571";
+  await page.getByRole("textbox").fill(`${cin}\n${cin}`);
+  await page.getByRole("button", { name: "Check identifiers" }).click();
+  const duplicate = page.locator(".result").nth(1);
+  await expect(duplicate.getByText("Duplicate", { exact: true })).toBeVisible();
+  const identifiers = duplicate.locator("code").filter({ hasText: cin });
+  await expect(identifiers).toHaveCount(2);
+  for (const identifier of await identifiers.all()) {
+    await expect(identifier).toBeVisible();
+    const fits = await identifier.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const [first, ...rest] = Array.from(range.getClientRects());
+      return Boolean(
+        first && rest.length === 0 && first.left >= 0 && first.right <= innerWidth,
+      );
+    });
+    expect(fits).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
 });

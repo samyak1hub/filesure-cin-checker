@@ -555,7 +555,13 @@ footer .wrap {
     font-size: 12px;
   }
   .result summary code {
-    font-size: 12px;
+    order: -1;
+    flex: 0 0 100%;
+    font-size: 14px;
+  }
+  .decoded-grid .decoded-identifier {
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
   .result-summary{grid-template-columns:repeat(2,1fr)}
   .decoded-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -169,7 +169,10 @@ export function Results({ rows, onUseSuggestion }: { rows: Row[]; onUseSuggestio
                   )}
                   <dl className="decoded-grid" aria-label="Decoded identifier fields">
                     <div><dt>Entity</dt><dd>{r.kind === "CIN" ? "Company" : "LLP"}</dd></div>
-                    <div><dt>Identifier</dt><dd><code>{r.id}</code></dd></div>
+                    <div className="decoded-identifier">
+                      <dt>Identifier</dt>
+                      <dd><code>{r.id}</code></dd>
+                    </div>
                     {["Listing", "State", "Incorporation year", "Classification", "Industry code", "Registration number"].map((key) => (
                       <div key={key}><dt>{key}</dt><dd>{r.kind === "CIN" ? (r.fields[key] ?? "Not decoded") : "Not encoded in LLPIN"}</dd></div>
                     ))}
