@@ -24,3 +24,6 @@ Five warm-ups, then 25 measured runs using performance.now(). Reused input strin
 | 10,000 | 47.93 ms | 54.96 ms |
 
 Run `npm run bench` to repeat. Device, process load and runtime affect the measurements.
+## Public release
+
+A fresh anonymous Chromium session received HTTP 200 at https://filesure-cin-checker-eight.vercel.app/. Loading the sample and running the checker produced five rows and a valid count of four.

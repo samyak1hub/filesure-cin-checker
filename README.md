@@ -1,6 +1,6 @@
 # Registry Desk — CIN & LLPIN Checker
 
-A static bulk identifier checker built for the FileSure AI Builder internship assignment. Independent recruitment submission. [Live application](https://samyak1hub.github.io/filesure-cin-checker/)
+A static bulk identifier checker built for the FileSure AI Builder internship assignment. Independent recruitment submission. [Live application](https://filesure-cin-checker-eight.vercel.app/)
 
 ## Run locally
 
@@ -31,6 +31,6 @@ npm run e2e
 npm run bench
 ```
 
-Browser tests run against a local production preview. See [measured results](TESTING.md) and [AI review](AI-REVIEW.md). To publish a build to the configured GitHub Pages branch, run `npm run deploy` with repository write access. Vercel settings are also included.
+Browser tests run against a local production preview. See [measured results](TESTING.md) and [AI review](AI-REVIEW.md). To publish a build to the configured GitHub Pages branch, run `npm run deploy` with repository write access. The public release runs on Vercel Hobby using the included Vite build settings.
 
 Original conversation exports belong in `ai-chats/`. The applicant adds those files and submits the assignment manually.
