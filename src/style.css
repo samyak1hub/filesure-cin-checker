@@ -417,6 +417,7 @@ footer .wrap {
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
+.result-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.result-summary div{border:1px solid #e7e3eb;border-radius:7px;padding:10px 12px;background:#fbfafc}.result-summary strong{display:block;color:#192839;font-size:19px;letter-spacing:-.04em}.result-summary span{display:block;color:#6b6670;font-size:11px;margin-top:2px}.summary-valid{border-color:#cfe6d8!important;background:#f5fbf7!important}.summary-valid strong{color:#266242}.summary-invalid{border-color:#f0d3d5!important;background:#fff8f8!important}.summary-invalid strong{color:#a33035}.summary-review{border-color:#f0dfbd!important;background:#fffaf0!important}.summary-review strong{color:#825116}.kind-badge{font:600 10px Consolas,monospace;border:1px solid #e1dbe4;border-radius:4px;padding:3px 5px;color:#6a4c72}.detail-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.copy-id{display:inline-flex;align-items:center;gap:5px;border:1px solid #ddd5e1;border-radius:5px;background:#fff;padding:5px 8px;font-size:11px;color:#5d4963}.copy-id:hover{background:#f6eff8}
 .filters button,
 .pager button {
   border: 1px solid #dcd5df;
@@ -558,4 +559,5 @@ footer .wrap {
   .result summary code {
     font-size: 12px;
   }
+  .result-summary{grid-template-columns:repeat(2,1fr)}
 }

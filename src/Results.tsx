@@ -3,6 +3,7 @@ import {
   ListChecks,
   ScanLine,
   Download,
+  Copy,
   ChevronDown,
   CircleCheck,
   CircleAlert,
@@ -77,6 +78,14 @@ export function Results({ rows }: { rows: Row[] }) {
         f === "All" || r.status === f || (f === "Duplicates" && r.duplicate),
     );
   const visible = subset(filter);
+  const counts = {
+    valid: rows.filter((r) => r.status === "Valid").length,
+    invalid: rows.filter((r) => r.status === "Invalid").length,
+    review: rows.filter((r) => r.status === "Review").length,
+  };
+  function copyIdentifier(id: string) {
+    void navigator.clipboard?.writeText(id);
+  }
   return (
     <section id="results" aria-labelledby="result-title">
       <div className="section-head">
@@ -104,6 +113,12 @@ export function Results({ rows }: { rows: Row[] }) {
         </div>
       ) : (
         <>
+          <div className="result-summary" aria-label="Result summary">
+            <div><strong>{rows.length}</strong><span>Checked</span></div>
+            <div className="summary-valid"><strong>{counts.valid}</strong><span>Valid</span></div>
+            <div className="summary-invalid"><strong>{counts.invalid}</strong><span>Invalid</span></div>
+            <div className="summary-review"><strong>{counts.review}</strong><span>Review</span></div>
+          </div>
           <div className="filters">
             {filters.map((f) => (
               <button
@@ -126,6 +141,7 @@ export function Results({ rows }: { rows: Row[] }) {
                 <summary>
                   <small>Line {r.line}</small>
                   <code>{r.id}</code>
+                  <span className="kind-badge">{r.kind}</span>
                   <span className={"status " + r.status}>
                     <Icon size={14} />
                     {r.status}
@@ -134,12 +150,12 @@ export function Results({ rows }: { rows: Row[] }) {
                   <ChevronDown size={16} />
                 </summary>
                 <div className="detail">
-                  <strong>
+                  <div className="detail-title"><strong>
                     {r.kind === "CIN"
                       ? "Company · CIN"
                       : "Limited liability partnership · LLPIN"}
                     {r.status === "Invalid" ? " format attempt" : ""}
-                  </strong>
+                  </strong><button className="copy-id" onClick={(event) => { event.preventDefault(); copyIdentifier(r.id); }}><Copy size={14}/> Copy</button></div>
                   {r.original !== r.id && (
                     <p>
                       Original input{" "}
