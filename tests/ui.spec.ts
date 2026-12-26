@@ -9,6 +9,10 @@ test("keyboard workflow, reference, filters, export and accessibility", async ({
     if (m.type() === "error") errors.push(m.text());
   });
   await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Check CINs and LLPINs in bulk" }),
+  ).toBeVisible();
+  await expect(page.getByText("Unofficial tool", { exact: true })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByText("Skip to input")).toBeFocused();
   await page.keyboard.press("Enter");

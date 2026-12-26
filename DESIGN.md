@@ -14,7 +14,8 @@ The 21st.dev search was used as a pattern check for professional result dashboar
 | Role | Value | Use |
 | --- | --- | --- |
 | Brand | `#A860B9` | accent and focus states |
-| Brand hover | `#864D94` | primary action hover |
+| Deep lavender | `#864D94` | navigation icons and input focus |
+| Iris | `#8A2BB2` / `#5B1A86` | primary action and hover |
 | Ink | `#192839` | page title and strong text |
 | Body | `#545454` | explanatory copy |
 | Surface | `#FFFFFF` / `#FAFAFA` | cards and page background |
@@ -28,7 +29,7 @@ Geist is self-hosted in `src/geist.woff2`. Monospace text is reserved for identi
 ## UI decisions
 
 - The input is the first task surface and accepts one identifier per line.
-- The format guide stays beside the input on desktop and moves below it on small screens.
+- The sentence-case heading names the bulk task. The format guide follows the results on desktop and mobile.
 - Results use native disclosure rows to keep long batches scannable and keyboard accessible.
 - Summary counts expose the state of a batch before a reviewer opens individual rows.
 - CIN and LLPIN badges make mixed batches understandable at a glance.

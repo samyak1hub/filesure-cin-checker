@@ -132,15 +132,10 @@ export function App() {
       </header>
       <main className="wrap">
         <div className="intro">
-          <div className="kicker">
-            <span /> CORPORATE REGISTRY TOOLS
-          </div>
-          <h1>
-            CIN &amp; LLPIN Checker<span>.</span>
-          </h1>
+          <h1>Check CINs and LLPINs in bulk</h1>
           <p>
-            Validate Indian company and LLP identifiers in bulk and decode their
-            details.
+            Check the format of Indian company and LLP identifiers and see the
+            details they encode.
           </p>
         </div>
         <div className="workspace">
