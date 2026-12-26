@@ -2,7 +2,8 @@ import { classes, states } from "./reference";
 import type { Row, Finding } from "./types";
 
 export function validate(original: string, line: number, year: number): Row {
-  const id = original.trim().replace(/[a-z]/g, (c) => c.toUpperCase());
+  const trimmed = original.trim();
+  const id = trimmed.replace(/[a-z]/g, (c) => c.toUpperCase());
   const chars = Array.from(id);
   const cin = chars.length >= 16 || /^[LU][0-9]/.test(id);
   const length = cin ? 21 : 8;
@@ -10,6 +11,35 @@ export function validate(original: string, line: number, year: number): Row {
   const fields: Record<string, string> = {};
   const issue = (start: number, end: number, message: string, review = false) =>
     findings.push({ start, end, message, review });
+  const contamination = original.match(/[\t,"']/);
+  const internalSpace = id.search(/\s/);
+  if (contamination || internalSpace >= 0) {
+    const character = contamination?.[0] ?? "space";
+    const suggested = id.replace(/[\t,"']/g, "").replace(/\s+/g, "");
+    const position = contamination?.index ?? internalSpace;
+    issue(
+      position + 1,
+      position + 1,
+      character === "space"
+        ? "Contains a space. Identifiers cannot contain internal spaces."
+        : `Contains ${character === "\t" ? "a tab" : `“${character}”`}. Remove the pasted formatting character.`,
+    );
+    return {
+      original,
+      id,
+      line,
+      kind: suggested.length >= 16 || /^[LU][0-9]/.test(suggested) ? "CIN" : "LLPIN",
+      status: "Invalid",
+      fields,
+      findings,
+      suggested,
+    };
+  }
+  if (/^[A-Z]{3}[0-9]{4}$/.test(id)) {
+    const suggested = `${id.slice(0, 3)}-${id.slice(3)}`;
+    issue(4, 4, "Missing the hyphen separator after the three-letter prefix.");
+    return { original, id, line, kind: "LLPIN", status: "Invalid", fields, findings, suggested };
+  }
   if (chars.length < length)
     issue(
       chars.length + 1,

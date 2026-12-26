@@ -68,7 +68,7 @@ export function exportCsv(rows: Row[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 const icons = { Valid: CircleCheck, Invalid: CircleAlert, Review: CircleHelp };
-export function Results({ rows }: { rows: Row[] }) {
+export function Results({ rows, onUseSuggestion }: { rows: Row[]; onUseSuggestion: (row: Row) => void }) {
   const [filter, setFilter] = useState("All");
   const [page, setPage] = useState(0);
   const filters = ["All", "Valid", "Invalid", "Review", "Duplicates"];
@@ -183,6 +183,9 @@ export function Results({ rows }: { rows: Row[] }) {
                       · {f.message}
                     </p>
                   ))}
+                  {r.suggested && (
+                    <div className="suggestion"><span>Suggested fix: <code>{r.suggested}</code></span><button onClick={() => onUseSuggestion(r)}>Use suggested fix</button></div>
+                  )}
                   {r.kind === "LLPIN" ? (
                     <p>
                       State, incorporation year, listing, industry and company

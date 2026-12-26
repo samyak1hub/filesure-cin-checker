@@ -82,3 +82,21 @@ it("handles 10,000 lines", () => {
 it("classifies a short malformed CIN as a company attempt", () => {
   expect(check("U62013MH").kind).toBe("CIN");
 });
+it.each([
+  ["U62013 MH2023PTC411571", "U62013MH2023PTC411571"],
+  ["U62013MH2023PTC411571,", "U62013MH2023PTC411571"],
+  ['"U62013MH2023PTC411571"', "U62013MH2023PTC411571"],
+  ["U62013MH2023PTC411571\t", "U62013MH2023PTC411571"],
+] as const)("reports one pasted-format root cause for %s", (input, suggestion) => {
+  const row = check(input);
+  expect(row.status).toBe("Invalid");
+  expect(row.findings).toHaveLength(1);
+  expect(row.suggested).toBe(suggestion);
+});
+it("suggests the LLPIN hyphen without changing the input", () => {
+  const row = check("AAA1234");
+  expect(row.status).toBe("Invalid");
+  expect(row.findings).toHaveLength(1);
+  expect(row.findings[0].message).toContain("Missing the hyphen");
+  expect(row.suggested).toBe("AAA-1234");
+});

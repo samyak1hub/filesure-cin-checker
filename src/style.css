@@ -466,6 +466,7 @@ footer .wrap {
   overflow-wrap: anywhere;
 }
 .decoded-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#e7e3eb;border:1px solid #e7e3eb;border-radius:7px;overflow:hidden;margin:14px 0}.decoded-grid>div{background:#fff;padding:10px 11px;min-width:0}.decoded-grid dt{font-size:11px;color:#6b6670}.decoded-grid dd{font-size:13px;color:#292630;margin:4px 0 0;overflow-wrap:anywhere}.decoded-grid code{font-size:12px}
+.suggestion{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fbf4e8;border:1px solid #f0dfbd;border-radius:6px;padding:9px 10px;margin-top:12px;color:#6c4d19;font-size:13px}.suggestion button{border:1px solid #d9b773;border-radius:5px;background:#fffaf0;color:#6c4d19;padding:5px 8px;font-size:12px;font-weight:600;white-space:nowrap}.suggestion button:hover{background:#fff1d3}
 .detail p,
 .detail dl {
   margin-top: 8px;
@@ -558,4 +559,5 @@ footer .wrap {
   }
   .result-summary{grid-template-columns:repeat(2,1fr)}
   .decoded-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .suggestion{align-items:flex-start;flex-direction:column}
 }

@@ -107,6 +107,13 @@ export function App() {
       );
     }
   }
+  function useSuggestion(row: Row) {
+    if (!row.suggested) return;
+    const lines = input.split(/\r\n|\r|\n/);
+    lines[row.line - 1] = row.suggested;
+    change(lines.join("\n"));
+    area.current?.focus();
+  }
   return (
     <>
       <a href="#identifiers" className="skip">
@@ -211,7 +218,7 @@ export function App() {
         <div className="sr-only" role="status">
           {notice}
         </div>
-        <Results key={version} rows={rows} />
+        <Results key={version} rows={rows} onUseSuggestion={useSuggestion} />
         <Reference />
         <div className="scope">
           <ShieldCheck size={21} />

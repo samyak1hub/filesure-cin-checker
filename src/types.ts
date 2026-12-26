@@ -13,4 +13,5 @@ export type Row = {
   duplicate?: number;
   findings: Finding[];
   fields: Record<string, string>;
+  suggested?: string;
 };
