@@ -21,8 +21,6 @@ test("keyboard workflow, reference, filters, export and accessibility", async ({
   await page.keyboard.press("Control+Enter");
   await expect(page.locator("details")).toHaveCount(5);
   await page.getByRole("button", { name: "Invalid 1" }).click();
-  await page.locator("summary").focus();
-  await page.keyboard.press("Enter");
   await expect(page.getByText("Position 7")).toBeVisible();
   await page.getByRole("button", { name: "LLPIN", exact: true }).click();
   await expect(page.getByText("Numeric suffix")).toBeVisible();

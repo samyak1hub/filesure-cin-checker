@@ -137,7 +137,7 @@ export function Results({ rows }: { rows: Row[] }) {
           {visible.slice(page * 40, page * 40 + 40).map((r) => {
             const Icon = icons[r.status];
             return (
-              <details className="result" key={r.line}>
+              <details className="result" key={r.line} open>
                 <summary>
                   <small>Line {r.line}</small>
                   <code>{r.id}</code>
@@ -167,6 +167,13 @@ export function Results({ rows }: { rows: Row[] }) {
                   {r.duplicate && (
                     <p>First occurrence on line {r.duplicate}.</p>
                   )}
+                  <dl className="decoded-grid" aria-label="Decoded identifier fields">
+                    <div><dt>Entity</dt><dd>{r.kind === "CIN" ? "Company" : "LLP"}</dd></div>
+                    <div><dt>Identifier</dt><dd><code>{r.id}</code></dd></div>
+                    {["Listing", "State", "Incorporation year", "Classification", "Industry code", "Registration number"].map((key) => (
+                      <div key={key}><dt>{key}</dt><dd>{r.kind === "CIN" ? (r.fields[key] ?? "Not decoded") : "Not encoded in LLPIN"}</dd></div>
+                    ))}
+                  </dl>
                   {r.findings.map((f, i) => (
                     <p key={i}>
                       <b>
@@ -182,16 +189,7 @@ export function Results({ rows }: { rows: Row[] }) {
                       classification are not encoded. The full LLPIN identifies
                       the partnership.
                     </p>
-                  ) : (
-                    <dl>
-                      {Object.entries(r.fields).map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>{v}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
+                  ) : null}
                 </div>
               </details>
             );
