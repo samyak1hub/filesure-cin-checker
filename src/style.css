@@ -423,6 +423,75 @@ footer .wrap {
   border-color: #864d94;
   color: #64346f;
 }
+.results-table {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .results-cards {
+    display: none;
+  }
+  .results-table {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .results-table table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+  .results-table :is(th, td) {
+    padding: 12px 10px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .results-table th {
+    background: var(--surface-muted);
+  }
+  .results-table th:first-child {
+    width: 32%;
+    border-start-start-radius: 12px;
+  }
+  .results-table th:last-child {
+    border-start-end-radius: 12px;
+  }
+  .results-table th:nth-child(2),
+  .results-table th:nth-child(3),
+  .results-table th:nth-child(6) {
+    width: 9%;
+  }
+  .results-table th:nth-child(4),
+  .results-table th:nth-child(5) {
+    width: 12%;
+  }
+  .results-table td {
+    border-top: 1px solid var(--border);
+  }
+  .table-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .table-meta .copy-id {
+    margin-inline-start: auto;
+  }
+  .table-extra,
+  .results-table td > p {
+    margin-top: 5px;
+    color: var(--body);
+    font-size: 12px;
+  }
+  .results-table .suggestion {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .result {
   margin-bottom: 6px;
   border-radius: 6px;

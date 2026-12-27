@@ -9,10 +9,32 @@ export function validate(original: string, line: number, year: number): Row {
   const chars = Array.from(id);
   const cin = chars.length >= 16 || /^[LU][0-9]/.test(id);
   const length = cin ? 21 : 8;
-  const findings: Finding[] = [];
+  let finding: Finding | undefined;
   const fields: Record<string, string> = {};
-  const issue = (start: number, end: number, message: string, review = false) =>
-    findings.push({ start, end, message, review });
+  const issue = (start: number, end: number, message: string, review = false) => {
+    if (!finding || (finding.review && !review)) {
+      finding = { start, end, message, review };
+    }
+  };
+  const internalTab = trimmed.indexOf("\t");
+  if (internalTab !== -1) {
+    const tabOffset = original.indexOf(trimmed) + internalTab;
+    const position = Array.from(original.slice(0, tabOffset)).length + 1;
+    issue(
+      position,
+      position,
+      "Tab separates populated cells. Paste one identifier per line.",
+    );
+    return {
+      original,
+      id,
+      line,
+      kind: cin ? "CIN" : "LLPIN",
+      status: "Invalid",
+      fields,
+      findings: finding ? [finding] : [],
+    };
+  }
   const contamination = original.match(/[\t,"']/);
   const internalSpace = id.search(/\s/);
   if (contamination || internalSpace >= 0) {
@@ -33,14 +55,23 @@ export function validate(original: string, line: number, year: number): Row {
       kind: suggested.length >= 16 || /^[LU][0-9]/.test(suggested) ? "CIN" : "LLPIN",
       status: "Invalid",
       fields,
-      findings,
+      findings: finding ? [finding] : [],
       suggested,
     };
   }
   if (/^[A-Z]{3}[0-9]{4}$/.test(id)) {
     const suggested = `${id.slice(0, 3)}-${id.slice(3)}`;
     issue(4, 4, "Missing the hyphen separator after the three-letter prefix.");
-    return { original, id, line, kind: "LLPIN", status: "Invalid", fields, findings, suggested };
+    return {
+      original,
+      id,
+      line,
+      kind: "LLPIN",
+      status: "Invalid",
+      fields,
+      findings: finding ? [finding] : [],
+      suggested,
+    };
   }
   if (chars.length < length)
     issue(
@@ -118,11 +149,7 @@ export function validate(original: string, line: number, year: number): Row {
     segment(4, 4, /-/, "Separator", "a hyphen (-)");
     segment(5, 8, /[0-9]/, "LLPIN suffix", "a digit");
   }
-  const status = findings.some((f) => !f.review)
-    ? "Invalid"
-    : findings.length
-      ? "Review"
-      : "Valid";
+  const status = finding ? (finding.review ? "Review" : "Invalid") : "Valid";
   return {
     original,
     id,
@@ -130,7 +157,7 @@ export function validate(original: string, line: number, year: number): Row {
     kind: cin ? "CIN" : "LLPIN",
     status,
     fields,
-    findings,
+    findings: finding ? [finding] : [],
   };
 }
 export function batch(input: string, year = new Date().getFullYear()): Row[] {

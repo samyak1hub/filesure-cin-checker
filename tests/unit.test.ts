@@ -109,3 +109,37 @@ it("suggests the LLPIN hyphen without changing the input", () => {
   expect(row.findings[0].message).toContain("Missing the hyphen");
   expect(row.suggested).toBe("AAA-1234");
 });
+
+it.each([
+  ["X6X013M120A3PT14415Z1", 1, "Listing indicator"],
+  ["X".repeat(5000), 22, "Extra characters"],
+  ["U62013ZZ1023PTC411571", 9, "Incorporation year"],
+] as const)("reports one actionable error for %s at position %i", (input, position, message) => {
+  const row = check(input);
+  expect(row.status).toBe("Invalid");
+  expect(row.findings).toHaveLength(1);
+  expect(row.findings[0].start).toBe(position);
+  expect(row.findings[0].message).toContain(message);
+});
+
+it("reports the first unsupported code when the format otherwise passes", () => {
+  const row = check("U62013ZZ2023XYZ411571");
+  expect(row.status).toBe("Review");
+  expect(row.findings).toHaveLength(1);
+  expect(row.findings[0].start).toBe(7);
+});
+
+it.each([
+  ["AAA-1234\tBBB-2345", 9],
+  ['\t"AAA-1234"\t\t"BBB-2345"\t', 12],
+  [cin + "\tNotes", 22],
+] as const)("keeps populated tab-separated cells separate in %s", (input, position) => {
+  const row = check(input);
+  expect(row.status).toBe("Invalid");
+  expect(row.findings).toHaveLength(1);
+  expect(row.findings[0]).toMatchObject({
+    start: position,
+    message: "Tab separates populated cells. Paste one identifier per line.",
+  });
+  expect(row.suggested).toBeUndefined();
+});

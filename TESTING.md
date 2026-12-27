@@ -31,3 +31,8 @@ A fresh anonymous Chromium session received HTTP 200 at https://filesure-cin-che
 ## Follow-up check
 
 After the short-CIN classification fix, 72 Vitest tests and 4 Playwright desktop/mobile tests passed. The strict TypeScript/Vite build passed.
+
+## December 27 verification
+
+The production build and 88 unit tests passed. All 10 Playwright checks passed in installed Chrome (five desktop, five mobile emulation). A temporary route served dist files directly because localhost connections were blocked. This run does not verify hosting. Coverage includes multi-cell paste protection, single diagnostics and duplicate CIN layout.
+

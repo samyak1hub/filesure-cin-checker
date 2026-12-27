@@ -30,7 +30,7 @@ Geist is self-hosted in `src/geist.woff2`. Monospace text is reserved for identi
 
 - The input is the first task surface and accepts one identifier per line.
 - The sentence-case heading names the bulk task. The format guide follows the results on desktop and mobile.
-- Results use native disclosure rows to keep long batches scannable and keyboard accessible.
+- Wide screens use a comparison table with visible column headings. Smaller screens use expanded cards with native disclosure controls.
 - Summary counts expose the state of a batch before a reviewer opens individual rows.
 - CIN and LLPIN badges make mixed batches understandable at a glance.
 - Copy is available per normalized identifier for practical registry workflows.

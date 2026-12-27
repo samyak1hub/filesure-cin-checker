@@ -10,15 +10,23 @@ import {
   CircleHelp,
 } from "lucide-react";
 import type { Row } from "./types";
+const fields = [
+  "Listing",
+  "State",
+  "Incorporation year",
+  "Classification",
+  "Industry code",
+  "Registration number",
+];
+const comparisonFields = fields.slice(0, 4);
+
+function fieldValue(row: Row, field: string) {
+  return row.kind === "LLPIN"
+    ? "Not encoded in LLPIN"
+    : (row.fields[field] ?? "Not decoded");
+}
+
 export function exportCsv(rows: Row[]) {
-  const keys = [
-    "Listing",
-    "State",
-    "Incorporation year",
-    "Classification",
-    "Industry code",
-    "Registration number",
-  ];
   const records = [
     [
       "Line",
@@ -27,7 +35,7 @@ export function exportCsv(rows: Row[]) {
       "Format",
       "Status",
       "Duplicate of line",
-      ...keys,
+      ...fields,
       "Findings",
     ],
     ...rows.map((r) => [
@@ -37,7 +45,7 @@ export function exportCsv(rows: Row[]) {
       r.kind,
       r.status,
       r.duplicate ?? "",
-      ...keys.map((k) => r.fields[k] ?? ""),
+      ...fields.map((k) => r.fields[k] ?? ""),
       r.findings
         .map((f) => f.start + "–" + f.end + " " + f.message)
         .join(" | "),
@@ -68,7 +76,73 @@ export function exportCsv(rows: Row[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 const icons = { Valid: CircleCheck, Invalid: CircleAlert, Review: CircleHelp };
-export function Results({ rows, onUseSuggestion }: { rows: Row[]; onUseSuggestion: (row: Row) => void }) {
+function ResultStatus({ status }: { status: Row["status"] }) {
+  const Icon = icons[status];
+  return (
+    <span className={"status " + status}>
+      <Icon size={14} aria-hidden="true" />
+      {status}
+    </span>
+  );
+}
+
+function ResultNotes({
+  row,
+  onUseSuggestion,
+}: {
+  row: Row;
+  onUseSuggestion: (row: Row) => void;
+}) {
+  return (
+    <>
+      {row.original !== row.id && (
+        <p>
+          Original input{" "}
+          <code className="original">{JSON.stringify(row.original)}</code>
+        </p>
+      )}
+      {row.duplicate && <p>First occurrence on line {row.duplicate}.</p>}
+      {row.findings.map(({ start, end, message }) => (
+        <p key={start}>
+          <b>
+            Position {start}
+            {start !== end ? "–" + end : ""}
+          </b>{" "}
+          · {message}
+        </p>
+      ))}
+      {row.suggested && (
+        <div className="suggestion">
+          <span>
+            Suggested fix: <code>{row.suggested}</code>
+          </span>
+          <button onClick={() => onUseSuggestion(row)}>
+            Use suggested fix
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function CopyIdentifier({ id }: { id: string }) {
+  return (
+    <button
+      className="copy-id"
+      onClick={() => void navigator.clipboard?.writeText(id)}
+    >
+      <Copy size={14} aria-hidden="true" /> Copy
+    </button>
+  );
+}
+
+export function Results({
+  rows,
+  onUseSuggestion,
+}: {
+  rows: Row[];
+  onUseSuggestion: (row: Row) => void;
+}) {
   const [filter, setFilter] = useState("All");
   const [page, setPage] = useState(0);
   const filters = ["All", "Valid", "Invalid", "Review", "Duplicates"];
@@ -78,14 +152,12 @@ export function Results({ rows, onUseSuggestion }: { rows: Row[]; onUseSuggestio
         f === "All" || r.status === f || (f === "Duplicates" && r.duplicate),
     );
   const visible = subset(filter);
+  const pageRows = visible.slice(page * 40, page * 40 + 40);
   const counts = {
     valid: rows.filter((r) => r.status === "Valid").length,
     invalid: rows.filter((r) => r.status === "Invalid").length,
     review: rows.filter((r) => r.status === "Review").length,
   };
-  function copyIdentifier(id: string) {
-    void navigator.clipboard?.writeText(id);
-  }
   return (
     <section id="results" aria-labelledby="result-title">
       <div className="section-head">
@@ -114,10 +186,22 @@ export function Results({ rows, onUseSuggestion }: { rows: Row[]; onUseSuggestio
       ) : (
         <>
           <div className="result-summary" aria-label="Result summary">
-            <div><strong>{rows.length}</strong><span>Checked</span></div>
-            <div className="summary-valid"><strong>{counts.valid}</strong><span>Valid</span></div>
-            <div className="summary-invalid"><strong>{counts.invalid}</strong><span>Invalid</span></div>
-            <div className="summary-review"><strong>{counts.review}</strong><span>Review</span></div>
+            <div>
+              <strong>{rows.length}</strong>
+              <span>Checked</span>
+            </div>
+            <div className="summary-valid">
+              <strong>{counts.valid}</strong>
+              <span>Valid</span>
+            </div>
+            <div className="summary-invalid">
+              <strong>{counts.invalid}</strong>
+              <span>Invalid</span>
+            </div>
+            <div className="summary-review">
+              <strong>{counts.review}</strong>
+              <span>Review</span>
+            </div>
           </div>
           <div className="filters">
             {filters.map((f) => (
@@ -134,72 +218,112 @@ export function Results({ rows, onUseSuggestion }: { rows: Row[]; onUseSuggestio
             ))}
           </div>
           {!visible.length && <p className="empty">No matching identifiers.</p>}
-          {visible.slice(page * 40, page * 40 + 40).map((r) => {
-            const Icon = icons[r.status];
-            return (
+          {pageRows.length > 0 && (
+            <div className="results-table">
+              <table>
+                <caption className="sr-only">
+                  Decoded identifier results
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Identifier</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Entity</th>
+                    <th scope="col">Listing</th>
+                    <th scope="col">State</th>
+                    <th scope="col">Year</th>
+                    <th scope="col">Company type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageRows.map((r) => (
+                    <tr className="result-row" key={r.line}>
+                      <td>
+                        <code className="table-identifier">{r.id}</code>
+                        <div className="table-meta">
+                          <small>Line {r.line}</small>
+                          {r.duplicate && <small>Duplicate</small>}
+                          <CopyIdentifier id={r.id} />
+                        </div>
+                        <ResultNotes
+                          row={r}
+                          onUseSuggestion={onUseSuggestion}
+                        />
+                      </td>
+                      <td>
+                        <ResultStatus status={r.status} />
+                      </td>
+                      <td>{r.kind === "CIN" ? "Company" : "LLP"}</td>
+                      {comparisonFields.map((field) => (
+                        <td key={field}>
+                          {fieldValue(r, field)}
+                          {field === "Classification" && r.kind === "CIN" && (
+                            <div className="table-extra">
+                              {r.fields["Industry code"] && (
+                                <div>Industry {r.fields["Industry code"]}</div>
+                              )}
+                              {r.fields["Registration number"] && (
+                                <div>
+                                  Reg. {r.fields["Registration number"]}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="results-cards">
+            {pageRows.map((r) => (
               <details className="result" key={r.line} open>
                 <summary>
                   <small>Line {r.line}</small>
                   <code>{r.id}</code>
                   <span className="kind-badge">{r.kind}</span>
-                  <span className={"status " + r.status}>
-                    <Icon size={14} />
-                    {r.status}
-                  </span>
+                  <ResultStatus status={r.status} />
                   {r.duplicate && <small>Duplicate</small>}
                   <ChevronDown size={16} />
                 </summary>
                 <div className="detail">
-                  <div className="detail-title"><strong>
-                    {r.kind === "CIN"
-                      ? "Company · CIN"
-                      : "Limited liability partnership · LLPIN"}
-                    {r.status === "Invalid" ? " format attempt" : ""}
-                  </strong><button className="copy-id" onClick={(event) => { event.preventDefault(); copyIdentifier(r.id); }}><Copy size={14}/> Copy</button></div>
-                  {r.original !== r.id && (
-                    <p>
-                      Original input{" "}
-                      <code className="original">
-                        {JSON.stringify(r.original)}
-                      </code>
-                    </p>
-                  )}
-                  {r.duplicate && (
-                    <p>First occurrence on line {r.duplicate}.</p>
-                  )}
-                  <dl className="decoded-grid" aria-label="Decoded identifier fields">
-                    <div><dt>Entity</dt><dd>{r.kind === "CIN" ? "Company" : "LLP"}</dd></div>
+                  <div className="detail-title">
+                    <strong>
+                      {r.kind === "CIN"
+                        ? "Company · CIN"
+                        : "Limited liability partnership · LLPIN"}
+                      {r.status === "Invalid" ? " format attempt" : ""}
+                    </strong>
+                    <CopyIdentifier id={r.id} />
+                  </div>
+                  <ResultNotes row={r} onUseSuggestion={onUseSuggestion} />
+                  <dl
+                    className="decoded-grid"
+                    aria-label="Decoded identifier fields"
+                  >
+                    <div>
+                      <dt>Entity</dt>
+                      <dd>{r.kind === "CIN" ? "Company" : "LLP"}</dd>
+                    </div>
                     <div className="decoded-identifier">
                       <dt>Identifier</dt>
-                      <dd><code>{r.id}</code></dd>
+                      <dd>
+                        <code>{r.id}</code>
+                      </dd>
                     </div>
-                    {["Listing", "State", "Incorporation year", "Classification", "Industry code", "Registration number"].map((key) => (
-                      <div key={key}><dt>{key}</dt><dd>{r.kind === "CIN" ? (r.fields[key] ?? "Not decoded") : "Not encoded in LLPIN"}</dd></div>
+                    {fields.map((key) => (
+                      <div key={key}>
+                        <dt>{key}</dt>
+                        <dd>{fieldValue(r, key)}</dd>
+                      </div>
                     ))}
                   </dl>
-                  {r.findings.map((f, i) => (
-                    <p key={i}>
-                      <b>
-                        Position {f.start}
-                        {f.start !== f.end ? "–" + f.end : ""}
-                      </b>{" "}
-                      · {f.message}
-                    </p>
-                  ))}
-                  {r.suggested && (
-                    <div className="suggestion"><span>Suggested fix: <code>{r.suggested}</code></span><button onClick={() => onUseSuggestion(r)}>Use suggested fix</button></div>
-                  )}
-                  {r.kind === "LLPIN" ? (
-                    <p>
-                      State, incorporation year, listing, industry and company
-                      classification are not encoded. The full LLPIN identifies
-                      the partnership.
-                    </p>
-                  ) : null}
                 </div>
               </details>
-            );
-          })}
+            ))}
+          </div>
           {visible.length > 40 && (
             <div className="pager">
               <button disabled={!page} onClick={() => setPage(page - 1)}>
